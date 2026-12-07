@@ -1,0 +1,90 @@
+# NCneticNpp — PathPilot G20/G21 patch (2026-12-06)
+
+Based on NCalu/NCneticNpp, commit 0bf01208c7cc403d4f038190c528f5e5a8377d6b
+(MIT licence, see LICENSE). Only the files listed below are changed.
+
+## What was wrong
+
+Stock NCneticNpp has no G20/G21 handling. Every coordinate is treated as
+millimetres, so a GoEngineer Tormach PathPilot file in inches (G20) plots
+25.4x too small. Kevin's test file
+`Tormach_plastic_wood_test.nc` is G20: real part X 3.885–5.115 in,
+Y −2.803 to −1.573 in, Z −0.25 to 1.0 in — stock plots that as mm.
+
+## What this patch does
+
+Proper G20/G21 switching, in the plugin's own units:
+
+- `NCneticCore/ncMachine.cs` — lexer entries for G20 ("Inch units") and
+  G21 ("Millimetre units"), coloured like the other G-codes. They are added
+  before the generic "Other Geometric functions" entry, and win over G2 by
+  longest match, so `G20` is not misread as `G2` + `0`.
+- `NCneticCore/ncParser.cs` — new `ncLexerLink.CmdType.SetUnitsInch` /
+  `SetUnitsMM`, with `ApplyLink` cases following the existing
+  SetXYZAbsolute pattern.
+- `NCneticCore/FAO.cs` — new `FAO.Command.CommandLink.SetUnitsInch` /
+  `SetUnitsMM`. In `Reprocess`, G20 sets ConversionFactorX/Y/Z/I/J/K/R/F
+  to 25.4, G21 sets them back to 1.0. Moves are computed in order, so a
+  mid-file switch works, and spindle speed (unitless) is untouched.
+
+The conversion factors already existed in `ncMachineDef` and were already
+applied in `DefP`/`DefC`/feed handling — this patch only flips them.
+
+## Verified (without a .NET compiler here)
+
+A Python simulation of the patched logic (`verify_units.py`, kept outside
+this folder) on Kevin's real file gives, excluding the two known-gap G53
+lines: X 98.679–129.921 mm, Y −71.183 to −39.941 mm, Z −6.350 to 25.400 mm,
+max feed 3291.8 mm/min (129.6 in/min × 25.4). A G20→G21 switch test also
+passes: 1 inch → 25.4 mm, then 10 mm → 10 mm.
+
+NOT verified: a real C# build (no .NET here), and not run in Notepad++.
+The GitHub Actions build below is the first real compile.
+
+## Still not fixed (known gaps, unchanged)
+
+- G53 machine-coordinate moves (`G0 G53 Z0`, `G0 G53 X7. Y0.` at the end
+  of the test file) still plot as if they were work coordinates.
+- Canned cycles G81–G89 / G73 / G83 still plot nothing — no drilling
+  file from this post has been seen yet, so this is unverified either way.
+- G54/G43/G40/G49/G50/G64/G80 are still ignored; harmless for shape in
+  GoEngineer files (no offset values in the file, Z already work coords).
+
+## Build — GitHub Actions (recommended, no local tools)
+
+1. Fork NCalu/NCneticNpp on GitHub (user: mojorizing), or create a new
+   repo and push this whole folder to it.
+2. Push to `main`. The workflow in `.github/workflows/build.yml` runs
+   automatically (also on pull request, or manually via Actions →
+   Build NCneticNpp → Run workflow).
+3. When it is green, open the run → Artifacts → download
+   `NCneticNpp-x64-Release` (64-bit Notepad++) or `NCneticNpp-x86-Release`
+   (32-bit). It contains `NCneticNpp.dll`.
+4. Close Notepad++, copy the DLL to
+   `C:\Program Files\Notepad++\plugins\NCneticNpp\NCneticNpp.dll`
+   (64-bit) or `C:\Program Files (x86)\Notepad++\plugins\NCneticNpp\NCneticNpp.dll`
+   (32-bit), reopen Notepad++.
+
+The workflow builds Release|x64 and Release|x86 with MSBuild on
+windows-latest, after `nuget restore`. Release only — Debug in the
+.csproj outputs straight into `C:\Program Files\Notepad++\plugins\`.
+
+## Build — locally in Visual Studio / VS Code
+
+- Visual Studio Community (full VS): open `NCneticCore.sln`, let NuGet
+  restore, Build → Release, x64 (or x86). DLL is in
+  `NCneticNpp\bin\Release-x64\NCneticNpp.dll` (x64) or
+  `NCneticNpp\bin\Release\NCneticNpp.dll` (x86).
+- VS Code alone cannot build this: it is an old-style .NET Framework
+  4.6.1 solution, not a .NET SDK project. Install the free Visual
+  Studio Build Tools (MSBuild + .NET Framework targeting pack), then
+  from a Developer Command Prompt: `nuget restore NCneticCore.sln`
+  then `msbuild NCneticCore.sln /p:Configuration=Release /p:Platform=x64`.
+
+## First test in Notepad++
+
+Open `Tormach_plastic_wood_test.nc`, Plugins → NCnetic → Plot/Refresh.
+Expect the part about 31 mm wide (X) by 31 mm tall (Y) in the plot, Z
+from −6.35 to 25.4 mm, and the status strip showing e.g. X ≈ 114 mm
+(4.485 in × 25.4) on the first cut moves. Ignore the final rapid to
+X 177.8, Y 0 — that is the G53 home move, see above.

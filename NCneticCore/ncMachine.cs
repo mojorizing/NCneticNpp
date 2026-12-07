@@ -391,6 +391,27 @@ namespace NCneticCore
             };
             Lexer.LexerEntries.Add(entry.Clone());
 
+            // PathPilot / GoEngineer units (added 2026-12-06): G20 = inch, G21 = mm.
+            // Must be before the generic "Other Geometric functions" entry below,
+            // and G20/G21 must win over G2 (longer match at the same position).
+            entry = new ncLexerEntry
+            {
+                Color = Color.FromArgb(255, 105, 0),
+                CmdName = "Inch units",
+                Pattern = GetGeometricRegex("G", "20\t# INCH UNITS"),
+                Links = new List<ncLexerLink> { new ncLexerLink("", ncLexerLink.CmdType.SetUnitsInch) }
+            };
+            Lexer.LexerEntries.Add(entry.Clone());
+
+            entry = new ncLexerEntry
+            {
+                Color = Color.FromArgb(255, 105, 0),
+                CmdName = "Millimetre units",
+                Pattern = GetGeometricRegex("G", "21\t# MILLIMETRE UNITS"),
+                Links = new List<ncLexerLink> { new ncLexerLink("", ncLexerLink.CmdType.SetUnitsMM) }
+            };
+            Lexer.LexerEntries.Add(entry.Clone());
+
             // *******************************************************************************************************
 
             entry = new ncLexerEntry

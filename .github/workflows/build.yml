@@ -1,0 +1,48 @@
+name: Build NCneticNpp
+
+# Builds the Notepad++ plugin on a Windows runner and uploads the DLLs.
+# No local Visual Studio needed: push to GitHub, Actions builds, download
+# the artifact from the run. Release only — Debug outputs straight into
+# C:\Program Files\Notepad++\plugins\ in the .csproj, which is wrong for CI.
+on:
+  push:
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Check out
+        uses: actions/checkout@v4
+
+      - name: Set up MSBuild
+        uses: microsoft/setup-msbuild@v2
+
+      - name: Set up NuGet
+        uses: nuget/setup-nuget@v2
+
+      - name: Restore NuGet packages
+        run: nuget restore NCneticCore.sln
+
+      - name: Build Release x64
+        run: msbuild NCneticCore.sln /p:Configuration=Release /p:Platform=x64 /m /v:m
+
+      - name: Build Release x86
+        run: msbuild NCneticCore.sln /p:Configuration=Release /p:Platform=x86 /m /v:m
+
+      - name: List outputs
+        run: |
+          Get-ChildItem NCneticNpp\bin\Release-x64\NCneticNpp.dll, NCneticNpp\bin\Release\NCneticNpp.dll | Select-Object FullName, Length
+
+      - name: Upload x64 DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: NCneticNpp-x64-Release
+          path: NCneticNpp\bin\Release-x64\NCneticNpp.dll
+
+      - name: Upload x86 DLL
+        uses: actions/upload-artifact@v4
+        with:
+          name: NCneticNpp-x86-Release
+          path: NCneticNpp\bin\Release\NCneticNpp.dll

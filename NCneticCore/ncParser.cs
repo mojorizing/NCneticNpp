@@ -316,6 +316,20 @@ namespace NCneticCore
                     AddCommand(ref cmd, ref refcmd, ref sub);
                     break;
 
+                case ncLexerLink.CmdType.SetUnitsInch:
+                    AddCommand(ref cmd, ref refcmd, ref sub);
+                    cmd = new FAO.Command(line, block, FAO.Command.CommandLink.SetUnitsInch);
+                    cmd.IsUpdated = true;
+                    AddCommand(ref cmd, ref refcmd, ref sub);
+                    break;
+
+                case ncLexerLink.CmdType.SetUnitsMM:
+                    AddCommand(ref cmd, ref refcmd, ref sub);
+                    cmd = new FAO.Command(line, block, FAO.Command.CommandLink.SetUnitsMM);
+                    cmd.IsUpdated = true;
+                    AddCommand(ref cmd, ref refcmd, ref sub);
+                    break;
+
                 case ncLexerLink.CmdType.SetWorkingPlaneXY:
                     AddCommand(ref cmd, ref refcmd, ref sub);
                     cmd = new FAO.Command(line, block, FAO.Command.CommandLink.SetWorkingPlaneXY);
@@ -1007,6 +1021,8 @@ namespace NCneticCore
             SetIJKAbsolute,
             SetXYZRelative, 
             SetIJKRelative,
+            SetUnitsInch,
+            SetUnitsMM,
             SetReference, 
             ResetReference,
             WorkOffset,

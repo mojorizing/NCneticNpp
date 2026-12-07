@@ -448,6 +448,28 @@ namespace NCneticCore
                             MoveRef.IJKType = ncMove.ArcType.Relative;
                             break;
 
+                        case Command.CommandLink.SetUnitsInch:
+                            def.ConversionFactorX = 25.4;
+                            def.ConversionFactorY = 25.4;
+                            def.ConversionFactorZ = 25.4;
+                            def.ConversionFactorI = 25.4;
+                            def.ConversionFactorJ = 25.4;
+                            def.ConversionFactorK = 25.4;
+                            def.ConversionFactorR = 25.4;
+                            def.ConversionFactorF = 25.4;
+                            break;
+
+                        case Command.CommandLink.SetUnitsMM:
+                            def.ConversionFactorX = 1.0;
+                            def.ConversionFactorY = 1.0;
+                            def.ConversionFactorZ = 1.0;
+                            def.ConversionFactorI = 1.0;
+                            def.ConversionFactorJ = 1.0;
+                            def.ConversionFactorK = 1.0;
+                            def.ConversionFactorR = 1.0;
+                            def.ConversionFactorF = 1.0;
+                            break;
+
                         case Command.CommandLink.SetWorkingPlaneXY:
                             if (MoveRef.WorkPlane != ncMove.WorkingPlane.XY)
                             {
@@ -600,6 +622,8 @@ namespace NCneticCore
                 SetIJKAbsolute,
                 SetXYZRelative, 
                 SetIJKRelative,
+                SetUnitsInch,
+                SetUnitsMM,
                 SetWorkingPlaneXY,
                 SetWorkingPlaneXZ, 
                 SetWorkingPlaneYZ,
