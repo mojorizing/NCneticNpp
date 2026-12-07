@@ -2,7 +2,10 @@ name: Build NCneticNpp
 
 # Builds the Notepad++ plugin on a Windows runner and uploads the DLLs.
 # No local Visual Studio needed: push to GitHub, Actions builds, download
-# the artifact from the run. Release only — Debug outputs straight into
+# the artifact from the run. v2: restores with msbuild /t:Restore and the
+# three projects reference Microsoft.NETFramework.ReferenceAssemblies, so the
+# .NET 4.6.1 targeting pack is supplied by NuGet instead of the runner.
+# Release only — Debug outputs straight into
 # C:\Program Files\Notepad++\plugins\ in the .csproj, which is wrong for CI.
 on:
   push:
@@ -19,11 +22,11 @@ jobs:
       - name: Set up MSBuild
         uses: microsoft/setup-msbuild@v2
 
-      - name: Set up NuGet
-        uses: nuget/setup-nuget@v2
-
       - name: Restore NuGet packages
-        run: nuget restore NCneticCore.sln
+        # MSBuild restore, not `nuget restore`: this solution uses
+        # <PackageReference> (OpenTK, ILMerge), and Microsoft's own docs
+        # say PackageReference projects must be restored with msbuild /t:Restore.
+        run: msbuild NCneticCore.sln /t:Restore /v:m
 
       - name: Build Release x64
         run: msbuild NCneticCore.sln /p:Configuration=Release /p:Platform=x64 /m /v:m

@@ -43,6 +43,9 @@
     <Reference Include="System.Xml" />
   </ItemGroup>
   <ItemGroup>
+    <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
+  </ItemGroup>
+  <ItemGroup>
     <Compile Include="FAO.cs" />
     <Compile Include="ncJob.cs" />
     <Compile Include="ncMachine.cs" />

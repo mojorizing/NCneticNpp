@@ -3,6 +3,34 @@
 Based on NCalu/NCneticNpp, commit 0bf01208c7cc403d4f038190c528f5e5a8377d6b
 (MIT licence, see LICENSE). Only the files listed below are changed.
 
+## v2 -- first Actions run went red (2026-12-06, fixed 2026-12-06)
+
+Kevin pushed v1 at 21:41 HST and the first `Build NCneticNpp` run failed
+in the `Build Release x64` step, about 2 seconds in -- before any real
+compiling, so the G20/G21 patch itself is not the suspect. Two workflow
+problems, both fixed here:
+
+1. **Restore used `nuget restore`.** This solution uses `<PackageReference>`
+   (OpenTK, ILMerge), and Microsoft's docs say PackageReference projects
+   must be restored with `msbuild /t:Restore`. The workflow now does that.
+2. **No .NET 4.6.1 targeting pack on the runner.** All three projects target
+   .NET Framework 4.6.1, whose reference assemblies are not installed on
+   `windows-latest`, which fails the build with MSB3644. Each `.csproj` now
+   references `Microsoft.NETFramework.ReferenceAssemblies` 1.0.3, which
+   supplies the 4.6.1 reference assemblies from NuGet instead.
+
+Also added: `.gitattributes` in the repo root (locks `.cs`/`.csproj`/`.sln`
+to CRLF and `.yml`/`.md` to LF), so the "LF line endings" notice GitHub
+Desktop showed on the v1 commit does not come back.
+
+To apply: extract this zip to a temp folder and copy everything from
+inside its `NCneticNpp` folder into the cloned `mojorizing/NCneticNpp`
+folder, overwriting. Changed vs v1: `.github/workflows/build.yml`, the
+three `.csproj` files, `PATCH_README.md`, plus new `.gitattributes`.
+Commit, push, and the Actions run should go green. If it goes red again,
+open the run, open the failed step, and send the log -- the error text in
+there names the exact cause.
+
 ## What was wrong
 
 Stock NCneticNpp has no G20/G21 handling. Every coordinate is treated as
