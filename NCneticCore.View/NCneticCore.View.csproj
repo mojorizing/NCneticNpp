@@ -36,9 +36,10 @@
     <PackageReference Include="Microsoft.NETFramework.ReferenceAssemblies" Version="1.0.3" />
   </ItemGroup>
   <ItemGroup>
-    <Reference Include="NCneticCore">
-      <HintPath>..\NCneticCore\bin\Debug\NCneticCore.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\NCneticCore\NCneticCore.csproj">
+      <Project>{9D3E16BE-A704-40F9-AEC1-FC39DA1F8715}</Project>
+      <Name>NCneticCore</Name>
+    </ProjectReference>
     <Reference Include="System" />
     <Reference Include="System.Core" />
     <Reference Include="System.Drawing" />

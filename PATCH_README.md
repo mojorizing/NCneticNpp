@@ -3,6 +3,38 @@
 Based on NCalu/NCneticNpp, commit 0bf01208c7cc403d4f038190c528f5e5a8377d6b
 (MIT licence, see LICENSE). Only the files listed below are changed.
 
+## v3 -- v2 run went red: stale Debug DLL references (2026-12-06, fixed 2026-12-06)
+
+Kevin pushed v2 and the `Build Release x64` step failed after 16 s with
+`warning MSB3245: Could not resolve this reference ... "NCneticCore"` /
+`"NCneticCore.View"`, then dozens of `error CS0246` (`ncMove`, `ncJob`,
+`XmlColor`, `NCneticCore` not found) -- while `NCneticCore` itself built
+fine to `bin\Release\NCneticCore.dll`. Root cause, in the original
+project, not the patch: the other two projects referenced the core
+libraries as *file* references with a hard-coded HintPath to
+`..\NCneticCore\bin\Debug\NCneticCore.dll` (and
+`..\NCneticCore.View\bin\Debug\NCneticCore.View.dll`). On a fresh
+checkout those Debug DLLs do not exist -- they only existed on the
+author's machine because he had built Debug there first -- and with
+`/m` (parallel build) the View and plugin projects compiled before the
+core DLL was there to find. So the reference resolved to nothing and
+every type from it was "not found".
+
+Fix, in the two `.csproj` files only: those file references are now
+proper `<ProjectReference>`s to `..\NCneticCore\NCneticCore.csproj`
+and `..\NCneticCore.View\NCneticCore.View.csproj` (with the project
+GUIDs from `NCneticCore.sln`). MSBuild now builds NCneticCore first,
+then NCneticCore.View, then NCneticNpp, and resolves the reference
+from the build that just ran, in whatever configuration is being built.
+No HintPath to a Debug folder remains anywhere.
+
+To apply: extract this zip to a temp folder and copy everything from
+inside its `NCneticNpp` folder into the cloned `mojorizing/NCneticNpp`
+folder, overwriting. Changed vs v2: `NCneticCore.View\NCneticCore.View.csproj`,
+`NCneticNpp\NCneticNpp.csproj`, `PATCH_README.md`. Commit, push, and
+the Actions run should go green. If it goes red again, open the failed
+step and send the log -- the error text in there names the exact cause.
+
 ## v2 -- first Actions run went red (2026-12-06, fixed 2026-12-06)
 
 Kevin pushed v1 at 21:41 HST and the first `Build NCneticNpp` run failed
@@ -94,7 +126,7 @@ The GitHub Actions build below is the first real compile.
    (32-bit), reopen Notepad++.
 
 The workflow builds Release|x64 and Release|x86 with MSBuild on
-windows-latest, after `nuget restore`. Release only — Debug in the
+windows-latest, after `msbuild NCneticCore.sln /t:Restore`. Release only — Debug in the
 .csproj outputs straight into `C:\Program Files\Notepad++\plugins\`.
 
 ## Build — locally in Visual Studio / VS Code
@@ -106,7 +138,7 @@ windows-latest, after `nuget restore`. Release only — Debug in the
 - VS Code alone cannot build this: it is an old-style .NET Framework
   4.6.1 solution, not a .NET SDK project. Install the free Visual
   Studio Build Tools (MSBuild + .NET Framework targeting pack), then
-  from a Developer Command Prompt: `nuget restore NCneticCore.sln`
+  from a Developer Command Prompt: `msbuild NCneticCore.sln /t:Restore`
   then `msbuild NCneticCore.sln /p:Configuration=Release /p:Platform=x64`.
 
 ## First test in Notepad++

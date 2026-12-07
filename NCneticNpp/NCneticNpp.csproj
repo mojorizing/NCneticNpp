@@ -66,12 +66,14 @@
     <StartProgram Condition="'$(Platform)'=='x86'">$(MSBuildProgramFiles32)\Notepad++\notepad++.exe</StartProgram>
   </PropertyGroup>
   <ItemGroup>
-    <Reference Include="NCneticCore">
-      <HintPath>..\NCneticCore\bin\Debug\NCneticCore.dll</HintPath>
-    </Reference>
-    <Reference Include="NCneticCore.View">
-      <HintPath>..\NCneticCore.View\bin\Debug\NCneticCore.View.dll</HintPath>
-    </Reference>
+    <ProjectReference Include="..\NCneticCore\NCneticCore.csproj">
+      <Project>{9D3E16BE-A704-40F9-AEC1-FC39DA1F8715}</Project>
+      <Name>NCneticCore</Name>
+    </ProjectReference>
+    <ProjectReference Include="..\NCneticCore.View\NCneticCore.View.csproj">
+      <Project>{7F3E9DC0-46AE-49B6-85A9-D84383605DBF}</Project>
+      <Name>NCneticCore.View</Name>
+    </ProjectReference>
     <Reference Include="System" />
     <Reference Include="System.Drawing" />
     <Reference Include="System.Windows.Forms" />
